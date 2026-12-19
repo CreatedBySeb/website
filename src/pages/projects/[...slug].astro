@@ -1,7 +1,7 @@
 ---
 import TagLinks from "@components/TagLinks.astro";
 import Layout, { type Meta } from "@layouts/Layout.astro";
-import { getBreadcrumbs, getTags, toISODate } from "@lib/util";
+import { dateFormatter, getBreadcrumbs, getTags, sortByDate, toISODate } from "@lib/util";
 import type { GetStaticPaths } from "astro";
 import { getCollection, render } from "astro:content";
 
@@ -30,6 +30,12 @@ const ld = getBreadcrumbs([
 	["projects", new URL("projects", Astro.site)],
 	[projectPage.data.title, undefined],
 ]);
+
+const relatedPosts = sortByDate(await getCollection(
+	"thoughts",
+	({ data }) =>
+		data.relatedProject?.id == projectPage.id,
+));
 ---
 
 <Layout title={projectPage.data.title} ld={ld} meta={meta}>
@@ -39,6 +45,24 @@ const ld = getBreadcrumbs([
 		<p><TagLinks tags={tags} /></p>
 
 		<Content />
+
+		{
+			relatedPosts.length
+			? <>
+				<h2>Related Thoughts</h2>
+
+				{
+					relatedPosts.map(({ id, data }) => {
+						return <article>
+							<h3><a href={`/thoughts/${id}`}>{data.title}</a></h3>
+							<p>{ dateFormatter.format(data.date) }</p>
+							<p>{ data.description }</p>
+						</article>
+					})
+				}
+			</>
+			: undefined
+		}
 	</section>
 </Layout>
 

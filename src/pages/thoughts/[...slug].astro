@@ -3,6 +3,7 @@ import TagLinks from "@components/TagLinks.astro";
 import Layout, { type Meta } from "@layouts/Layout.astro";
 import { AUTHOR_PERSON, dateFormatter, getBreadcrumbs, getTags, toISODate } from "@lib/util";
 import type { GetStaticPaths } from "astro";
+import { getEntry } from "astro:content";
 import { getCollection, render } from "astro:content";
 
 export const getStaticPaths = (async () => {
@@ -16,6 +17,9 @@ export const getStaticPaths = (async () => {
 
 const { postPage } = Astro.props;
 const { Content } = await render(postPage);
+
+const relatedProject = postPage.data.relatedProject
+	&& await getEntry("projects", postPage.data.relatedProject.id);
 
 const tags = await getTags(postPage);
 
@@ -50,6 +54,11 @@ const ld = [
 		<h1>{ postPage.data.title }</h1>
 		<p><TagLinks tags={tags} /></p>
 		<p>{ dateFormatter.format(postPage.data.date) }</p>
+		{ relatedProject &&
+			<p>Related Project:&nbsp;
+				<a href={`/projects/${relatedProject.id}`}>{ relatedProject.data.title }</a>
+			</p>
+		}
 
 		<Content />
 	</section>

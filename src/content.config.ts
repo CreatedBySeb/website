@@ -40,7 +40,9 @@ const projectsCollection = defineCollection({
 
 const thoughtsCollection = defineCollection({
 	loader: glob({ pattern: "**/*.mdx", base: "./src/content/thoughts" }),
-	schema: () => baseSchema.extend({}),
+	schema: () => baseSchema.extend({
+		relatedProject: reference("projects").optional()
+	}),
 });
 
 const thingsCollection = defineCollection({
